@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Bookshelf - Your personal library collection with beautiful book covers and ratings" />
+    <meta name="theme-color" content="#0a0a0b" />
+    <title>Bookshelf — Your Personal Library</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>">
+  </head>
+  <body>
+    <!-- Floating Particles Background -->
+    <div class="particles">
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+    </div>
+
+    <!-- Theme Toggle -->
+    <div class="theme-toggle">
+      <button class="theme-toggle__btn" onclick="toggleTheme()" title="Toggle theme" aria-label="Toggle dark/light theme">
+        <span id="theme-icon">🌙</span>
+      </button>
+    </div>
+
+    <div class="container">
+      <!-- Header -->
+      <header class="header">
+        <div class="header__badge">
+          <span class="header__badge-dot"></span>
+          <span>Personal Library</span>
+        </div>
+        <span class="header__icon">📚</span>
+        <h1 class="header__title">Bookshelf</h1>
+        <p class="header__subtitle">Curate, organize, and celebrate your reading journey with a beautiful personal library</p>
+      </header>
+
+      <!-- Stats Bar -->
+      <div class="stats-bar">
+        <div class="stat-item">
+          <div class="stat-item__number">{{ books|length }}</div>
+          <div class="stat-item__label">Total Books</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-item__number">
+            {% if books %}
+              {{ "%.1f"|format(books|map(attribute='rating')|list|sum / books|length) }}
+            {% else %}
+              0.0
+            {% endif %}
+          </div>
+          <div class="stat-item__label">Avg Rating</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-item__number">
+            {% if books %}
+              {{ books|map(attribute='author')|list|unique|list|length }}
+            {% else %}
+              0
+            {% endif %}
+          </div>
+          <div class="stat-item__label">Authors</div>
+        </div>
+      </div>
+
+      <!-- Action Bar -->
+      <div class="action-bar">
+        <a href="{{ url_for('add') }}" class="btn btn--primary">
+          <span class="btn__icon">✨</span>
+          <span>Add New Book</span>
+        </a>
+      </div>
+
+      <!-- Books Grid -->
+      {% if books %}
+      <div class="books-grid">
+        {% for book in books %}
+        <article class="book-card">
+          <div class="book-card__cover">
+            {% if book.isbn %}
+            <img 
+              src="https://covers.openlibrary.org/b/isbn/{{ book.isbn }}-M.jpg"
+              alt="{{ book.title }}" 
+              class="book-card__cover-img"
+              data-isbn="{{ book.isbn }}"
+              data-title="{{ book.title }}"
+              onerror="this.onerror=null; fetchByTitle(this);"
+              loading="lazy"
+            />
+            {% else %}
+            <img 
+              src="https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=800&q=80"
+              alt="{{ book.title }}" 
+              class="book-card__cover-img placeholder"
+              data-title="{{ book.title }}"
+              loading="lazy"
+            />
+            {% endif %}
+            <div class="book-card__cover-overlay"></div>
+            <div class="book-card__rating">
+              <span>⭐</span>
+              <span>{{ "%.1f"|format(book.rating) }}</span>
+            </div>
+          </div>
+          <div class="book-card__content">
+            <h3 class="book-card__title">{{ book.title }}</h3>
+            <p class="book-card__author">
+              <span class="book-card__author-icon">✍️</span>
+              <span>{{ book.author }}</span>
+            </p>
+            <div class="book-card__actions">
+              <a href="{{ url_for('edit', book_id=book.id) }}" class="book-card__btn book-card__btn--edit">
+                <span>✏️</span>
+                <span>Edit</span>
+              </a>
+              <a href="{{ url_for('delete', book_id=book.id) }}" class="book-card__btn book-card__btn--delete" onclick="return confirm('Are you sure you want to remove this book from your library?')">
+                <span>🗑️</span>
+                <span>Remove</span>
+              </a>
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}
+      <!-- Empty State -->
+      <div class="empty-state">
+        <div class="empty-state__icon">📖</div>
+        <h2 class="empty-state__title">Your library is empty</h2>
+        <p class="empty-state__text">Start building your personal collection by adding your first book. Track what you read and keep notes on your favorites.</p>
+        <a href="{{ url_for('add') }}" class="btn btn--primary">
+          <span class="btn__icon">🚀</span>
+          <span>Add Your First Book</span>
+        </a>
+      </div>
+      {% endif %}
+
+      <!-- Footer -->
+      <footer class="footer">
+        <p class="footer__text">
+          Crafted with <span class="footer__heart">❤️</span> for book lovers everywhere
+        </p>
+      </footer>
+    </div>
+
+    <script>
+      // Theme Toggle
+      function toggleTheme() {
+        const html = document.documentElement;
+        const icon = document.getElementById('theme-icon');
+        if (html.getAttribute('data-theme') === 'light') {
+          html.removeAttribute('data-theme');
+          icon.textContent = '🌙';
+          localStorage.setItem('theme', 'dark');
+        } else {
+          html.setAttribute('data-theme', 'light');
+          icon.textContent = '☀️';
+          localStorage.setItem('theme', 'light');
+        }
+      }
+      
+      // Load saved theme
+      (function() {
+        const savedTheme = localStorage.getItem('theme');
+        const icon = document.getElementById('theme-icon');
+        if (savedTheme === 'light') {
+          document.documentElement.setAttribute('data-theme', 'light');
+          icon.textContent = '☀️';
+        }
+      })();
+
+      // Fallback function when ISBN cover fails - try searching by title
+      function fetchByTitle(img) {
+        const bookTitle = img.dataset.title;
+        
+        fetch(`https://openlibrary.org/search.json?title=${encodeURIComponent(bookTitle)}&limit=1`)
+          .then(response => response.json())
+          .then(data => {
+            if (data.docs && data.docs.length > 0 && data.docs[0].cover_i) {
+              img.src = `https://covers.openlibrary.org/b/id/${data.docs[0].cover_i}-M.jpg`;
+            } else {
+              // Final fallback to placeholder
+              img.src = 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=800&q=80';
+              img.classList.add('placeholder');
+            }
+          })
+          .catch(() => {
+            img.src = 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=800&q=80';
+            img.classList.add('placeholder');
+          });
+      }
+
+      // For books without ISBN, try to fetch cover by title
+      document.querySelectorAll('.book-card__cover-img.placeholder').forEach(img => {
+        const bookTitle = img.dataset.title;
+        if (bookTitle) {
+          fetch(`https://openlibrary.org/search.json?title=${encodeURIComponent(bookTitle)}&limit=1`)
+            .then(response => response.json())
+            .then(data => {
+              if (data.docs && data.docs.length > 0 && data.docs[0].cover_i) {
+                img.src = `https://covers.openlibrary.org/b/id/${data.docs[0].cover_i}-M.jpg`;
+                img.classList.remove('placeholder');
+              }
+            })
+            .catch(() => {});
+        }
+      });
+    </script>
+  </body>
+</html>
