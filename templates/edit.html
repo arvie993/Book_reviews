@@ -38,7 +38,32 @@
         </a>
 
         <div class="form-container__header">
-          <div class="form-container__icon">✏️</div>
+          <div class="form-illustration">
+            <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="form-illustration__svg">
+              <!-- Book -->
+              <rect x="15" y="35" width="55" height="75" rx="4" fill="#a855f7"/>
+              <rect x="20" y="45" width="35" height="4" rx="2" fill="rgba(255,255,255,0.3)"/>
+              <rect x="20" y="55" width="25" height="3" rx="1.5" fill="rgba(255,255,255,0.2)"/>
+              <rect x="20" y="63" width="30" height="3" rx="1.5" fill="rgba(255,255,255,0.2)"/>
+              
+              <!-- Star rating -->
+              <g transform="translate(55, 15)">
+                <path d="M25 5 L28 15 L38 15 L30 22 L33 32 L25 26 L17 32 L20 22 L12 15 L22 15 Z" fill="#fbbf24"/>
+                <path d="M55 15 L57 22 L64 22 L59 27 L61 34 L55 30 L49 34 L51 27 L46 22 L53 22 Z" fill="#fbbf24" opacity="0.6"/>
+              </g>
+              
+              <!-- Edit pencil icon -->
+              <circle cx="90" cy="85" r="20" fill="#6366f1"/>
+              <g transform="translate(78, 73)">
+                <rect x="5" y="0" width="14" height="20" rx="1" fill="white" transform="rotate(45 12 10)"/>
+                <polygon points="0,22 4,18 8,22" fill="white" transform="rotate(45 4 20)"/>
+              </g>
+              
+              <!-- Sparkles -->
+              <circle cx="95" cy="25" r="3" fill="#fbbf24" opacity="0.7"><animate attributeName="opacity" values="0.7;0.3;0.7" dur="2s" repeatCount="indefinite"/></circle>
+              <circle cx="25" cy="20" r="2" fill="#ec4899" opacity="0.5"><animate attributeName="opacity" values="0.5;0.2;0.5" dur="2.5s" repeatCount="indefinite"/></circle>
+            </svg>
+          </div>
           <h1 class="form-container__title">Edit Rating</h1>
           <p class="form-container__subtitle">Update your thoughts on this book</p>
         </div>
@@ -73,6 +98,20 @@
                 <div class="rating-display__stars" id="rating-stars"></div>
               </div>
             </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-group__label" for="user_notes">📝 Your Notes (optional)</label>
+            <textarea 
+              name="user_notes" 
+              id="user_notes"
+              class="form-group__textarea" 
+              placeholder="What did you think about this book? Any memorable quotes, lessons learned, or personal reflections..."
+              rows="4"
+            >{{ book.user_notes or '' }}</textarea>
+            <p class="form-group__hint">
+              💭 Share your thoughts, favorite quotes, or why this book matters to you
+            </p>
           </div>
 
           <div class="form-actions">
